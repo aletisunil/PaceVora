@@ -1,65 +1,120 @@
-import Image from "next/image";
+"use client";
+
+import { startTransition, useEffect, useState } from "react";
+import { HelpCircle, Menu } from "lucide-react";
+import { BookIcon } from "@/components/BookIcon";
+import { useRsvpEngine } from "@/lib/rsvp/useRsvpEngine";
+import { loadLastBook } from "@/lib/storage/bookCache";
+import { ReaderDisplay } from "@/components/reader/ReaderDisplay";
+import { ControlBar } from "@/components/reader/ControlBar";
+import { TopProgressBar } from "@/components/reader/TopProgressBar";
+import { PreviewPane } from "@/components/reader/PreviewPane";
+import { PageIndicator } from "@/components/reader/PageIndicator";
+import { InputPanel } from "@/components/input/InputPanel";
+import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
+import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
+import { HelpDialog } from "@/components/HelpDialog";
+import { useReaderStore } from "@/store/readerStore";
 
 export default function Home() {
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const { toggle, next, prev, restart, seekTo } = useRsvpEngine();
+  const title = useReaderStore((s) => s.title);
+  const author = useReaderStore((s) => s.author);
+  const setExtracted = useReaderStore((s) => s.setExtracted);
+
+  useEffect(() => {
+    if (useReaderStore.getState().tokens.length > 0) return;
+    let cancelled = false;
+    loadLastBook().then((book) => {
+      if (cancelled || !book) return;
+      if (useReaderStore.getState().tokens.length > 0) return;
+      startTransition(() => {
+        setExtracted({
+          text: book.text,
+          tokens: book.tokens,
+          pages: book.pages,
+          title: book.title,
+          author: book.author,
+        });
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [setExtracted]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen flex flex-col">
+      <TopProgressBar />
+      <header className="relative flex items-center justify-between px-4 sm:px-6 py-4">
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          className="w-10 h-10 rounded-full border border-border bg-surface text-text-dim hover:text-text transition-colors flex items-center justify-center"
+          aria-label="Open settings"
+        >
+          <Menu size={18} />
+        </button>
+
+        <div className="absolute left-1/2 -translate-x-1/2 text-center pointer-events-none">
+          <div className="flex items-center justify-center gap-2 text-text">
+            <BookIcon size={20} className="text-accent" />
+            <span className="text-lg font-medium tracking-tight">PaceVora</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setHelpOpen(true)}
+            className="w-10 h-10 rounded-full border border-border bg-surface text-text-dim hover:text-text transition-colors flex items-center justify-center"
+            aria-label="Help"
+          >
+            <HelpCircle size={18} />
+          </button>
+        </div>
+      </header>
+
+      <main className="flex-1 w-full max-w-3xl mx-auto px-4 sm:px-6 pb-8 space-y-4">
+        {(title || author) && (
+          <div className="text-center px-2">
+            {title && (
+              <h1 className="text-base sm:text-lg text-text font-medium truncate">
+                {title}
+              </h1>
+            )}
+            {author && (
+              <p className="text-xs text-text-dim mt-0.5">{author}</p>
+            )}
+          </div>
+        )}
+
+        <ReaderDisplay />
+        <PageIndicator onJump={seekTo} />
+        <PreviewPane onJump={seekTo} />
+        <ControlBar
+          onPlayPause={toggle}
+          onNext={next}
+          onPrev={prev}
+          onRestart={restart}
+          onSeek={seekTo}
+          leftSlot={<InputPanel />}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
       </main>
+
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
+      <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+      <KeyboardShortcuts
+        onPlayPause={toggle}
+        onNext={next}
+        onPrev={prev}
+        onRestart={restart}
+      />
     </div>
   );
 }
