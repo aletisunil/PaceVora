@@ -55,10 +55,12 @@ export function ControlBar({
 
       <ProgressScrubber onSeek={onSeek} />
 
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2 flex-1 min-w-0">{leftSlot}</div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-0">
+          {leftSlot}
+        </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-center gap-2 shrink-0 order-first sm:order-none">
           <button
             type="button"
             onClick={onPrev}
@@ -95,7 +97,7 @@ export function ControlBar({
           </button>
         </div>
 
-        <div className="flex items-center gap-2 flex-1 min-w-0 justify-end">
+        <div className="flex items-center justify-center sm:justify-end gap-2 w-full sm:w-auto sm:flex-1 sm:min-w-0">
           <SpeedControl />
         </div>
       </div>
