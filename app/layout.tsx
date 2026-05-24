@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Lora } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { ThemeApplier } from "@/components/ThemeApplier";
 
@@ -53,6 +54,7 @@ export default function RootLayout({
       <body className="min-h-full">
         <ThemeApplier />
         {children}
+        <Analytics />
       </body>
     </html>
   );
