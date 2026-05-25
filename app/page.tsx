@@ -15,6 +15,7 @@ import { SettingsDrawer } from "@/components/settings/SettingsDrawer";
 import { KeyboardShortcuts } from "@/components/KeyboardShortcuts";
 import { HelpDialog } from "@/components/HelpDialog";
 import { useReaderStore } from "@/store/readerStore";
+import { WELCOME_TEXT, WELCOME_TITLE } from "@/lib/welcome";
 
 export default function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -23,27 +24,34 @@ export default function Home() {
   const title = useReaderStore((s) => s.title);
   const author = useReaderStore((s) => s.author);
   const setExtracted = useReaderStore((s) => s.setExtracted);
+  const setText = useReaderStore((s) => s.setText);
 
   useEffect(() => {
     if (useReaderStore.getState().tokens.length > 0) return;
     let cancelled = false;
     loadLastBook().then((book) => {
-      if (cancelled || !book) return;
+      if (cancelled) return;
       if (useReaderStore.getState().tokens.length > 0) return;
-      startTransition(() => {
-        setExtracted({
-          text: book.text,
-          tokens: book.tokens,
-          pages: book.pages,
-          title: book.title,
-          author: book.author,
+      if (book) {
+        startTransition(() => {
+          setExtracted({
+            text: book.text,
+            tokens: book.tokens,
+            pages: book.pages,
+            title: book.title,
+            author: book.author,
+          });
         });
-      });
+      } else {
+        startTransition(() => {
+          setText(WELCOME_TEXT, { title: WELCOME_TITLE });
+        });
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [setExtracted]);
+  }, [setExtracted, setText]);
 
   return (
     <div className="min-h-screen flex flex-col">

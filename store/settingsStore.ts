@@ -31,7 +31,7 @@ interface SettingsState extends Settings {
 }
 
 const DEFAULTS: Settings = {
-  wpm: 350,
+  wpm: 250,
   wordsShown: 1,
   layout: "horizontal",
   wordSize: "normal",
@@ -80,27 +80,10 @@ export const useSettingsStore = create<SettingsState>()(
     }),
     {
       name: "paceread:settings",
-      version: 3,
-      migrate: (persisted: unknown) => {
-        const s = (persisted ?? {}) as Partial<Settings>;
-        const valid: ReadonlyArray<Settings["anchorColor"]> = [
-          "blue",
-          "cyan",
-          "amber",
-          "green",
-          "red",
-          "white",
-        ];
-        const coerce = (v: unknown): Settings["anchorColor"] =>
-          valid.includes(v as Settings["anchorColor"])
-            ? (v as Settings["anchorColor"])
-            : "blue";
-        return {
-          ...DEFAULTS,
-          ...s,
-          anchorColor: coerce(s.anchorColor),
-          accentColor: coerce(s.accentColor),
-        } as Settings;
+      version: 4,
+      migrate: (_persisted: unknown, version: number) => {
+        if (version < 4) return { ...DEFAULTS } as Settings;
+        return { ...DEFAULTS, ..._persisted as Partial<Settings> } as Settings;
       },
     },
   ),
